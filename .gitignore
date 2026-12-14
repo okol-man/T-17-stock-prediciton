@@ -12,3 +12,7 @@ run_noprices.py
 run_nonews.py
 __pycache__/
 .ipynb_checkpoints/
+
+# the trained model itself is kept (41 MB)
+!model/adapter_model.safetensors
+!model/head.pt

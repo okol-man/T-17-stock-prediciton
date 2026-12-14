@@ -113,6 +113,7 @@ differ, and our data is weaker (see below). None of the four fine-tunes a langua
 ## Repository layout
 
 ```
+model/                       the trained model: LoRA adapters, output network, loader script
 arch6_allstocks_preopen/     the final pipeline (all stocks)
   get_headlines.py           1. Benzinga headlines for all tickers (Hugging Face, needs HF_TOKEN)
   get_prices.py              2. daily prices from Yahoo Finance
@@ -136,6 +137,36 @@ figures/                     slides and diagrams, each with the script that draw
 docs/lab_notes.md            running notes: every experiment, result and correction
 docs/project_description.txt formal description with formulas
 ```
+
+## Using the trained model
+
+The repository contains everything that was trained (41 MB): the LoRA adapters and the output network with its
+standardisation values. The base model, Qwen3-0.6B-Base (about 1.2 GB), is public and is downloaded from Hugging Face
+on first use; no token is needed.
+
+```bash
+python model/load_model.py
+```
+
+builds the model and scores three example prompts. From Python:
+
+```python
+from model.load_model import PreopenModel, make_prompt
+
+m = PreopenModel()                      # downloads Qwen, attaches the adapters, loads the output network
+prompt = make_prompt("BKU",
+                     days=[(-2.4, -1.1, 1.1), (0.6, 1.0, 1.3), (-0.6, -0.2, 0.6), (-0.7, 0.4, 0.6), (0.8, 0.2, 0.8)],
+                     stock_20d=-4.7, market_20d=2.0,
+                     headlines=["BankUnited, Inc. Reports Q2 EPS of $0.46 vs $0.45 Est"])
+m.score([prompt])                       # [[opening gap, open-to-close]]
+```
+
+`days` are the last five trading days, oldest first: stock change in percent, market change in percent, volume divided
+by its 20-day average. The outputs are in units of the target's training-period standard deviation (`model/model_info.json`
+has the scale). The model was trained to rank one day's stocks against each other, so a single score means little by
+itself. It runs on a GPU or, more slowly, on a CPU.
+
+Rebuilt this way, the model reproduces the saved test predictions (correlation 0.9999 on 600 random test stock-days).
 
 ## Reproducing
 
@@ -192,7 +223,8 @@ model's outputs and the realised returns) and `ablation_full.parquet` (the hidde
 ## What is not included
 
 - The news and price data (third-party; download with the scripts above).
-- The trained adapter and checkpoints (about 40 MB per run; recreate with `run_qwen.py`).
+- The adapters of the other runs (arch4, arch5, arch7) and all training checkpoints; recreate with the scripts.
+- The base model, which is downloaded from Hugging Face.
 - The user's Finnhub export used in `arch5_finnhub_2026/`.
 
 ## Hardware

@@ -1,0 +1,18 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B-Base",
+  "adapter": "LoRA rank 16, alpha 32, dropout 0.05, all attention and feed-forward projections",
+  "pooling": "mean over tokens of the final hidden layer, then per-dimension standardisation (mu, sd stored in head.pt)",
+  "head": "Linear 1024-256, GELU, Dropout 0.1, Linear 256-2",
+  "outputs": [
+    "opening gap vs market",
+    "open-to-close vs market"
+  ],
+  "output_units": "training-period standard deviations of the target (multiply by sigma to get a return)",
+  "sigma_gap": 0.025642226668987435,
+  "sigma_o2c": 0.02605034977031759,
+  "target_clip": 3.0,
+  "max_tokens": 512,
+  "trained_on": "48,000 stock-days, 2010-01-04 to 2014-12-31, Benzinga pre-open headlines, all stocks",
+  "steps": 3000,
+  "test": "2016-01-04 to 2020-06-12: long-short +69.0 +- 5.1 bp/day, within-day AUC 0.524 +- 0.002 (open-to-close output, before costs)"
+}
