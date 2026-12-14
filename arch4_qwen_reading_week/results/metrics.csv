@@ -1,0 +1,10 @@
+architecture,target,period,inputs,trees,AUC,accuracy,log-loss,examples,majority accuracy
+arch4_qwen_reading_week,beat the market the same week (reading task),val,"fine-tuned base Qwen, mlp readout",,0.590872363489454,0.5585,0.6824491047850552,2000,0.501
+arch4_qwen_reading_week,beat the market the same week (reading task),test,"fine-tuned base Qwen, mlp readout",,0.6066735807345369,0.56725,0.6798413866486234,4000,0.5295000000000001
+arch4_qwen_reading_week,beat the market the same week (reading task),recent,"fine-tuned base Qwen, mlp readout",,0.6097272028688524,0.566,0.6708417285172696,1500,0.512
+arch4_qwen_reading_week,beat the market the same week (reading task),val,"word-count model, same training examples",,0.5562052248208993,0.537,0.6932120323181152,2000,0.501
+arch4_qwen_reading_week,beat the market the same week (reading task),test,"word-count model, same training examples",,0.5572742466525977,0.541,0.6913715600967407,4000,0.5295000000000001
+arch4_qwen_reading_week,beat the market the same week (reading task),recent,"word-count model, same training examples",,0.5728802012181239,0.56,0.6893455386161804,1500,0.512
+arch4_qwen_reading_week,beat the market the same week (reading task),val,"word-count model, all training weeks",,0.5816363265453062,0.536,0.6788278818130493,2000,0.501
+arch4_qwen_reading_week,beat the market the same week (reading task),test,"word-count model, all training weeks",,0.6082155734110438,0.57625,0.6692926287651062,4000,0.5295000000000001
+arch4_qwen_reading_week,beat the market the same week (reading task),recent,"word-count model, all training weeks",,0.5709590946607468,0.5486666666666666,0.6830956935882568,1500,0.512

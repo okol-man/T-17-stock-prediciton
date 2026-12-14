@@ -1,0 +1,68 @@
+NEWS-BASED CROSS-SECTIONAL RETURN PREDICTION WITH A SMALL FINE-TUNED LANGUAGE MODEL
+
+1. Task
+For stock i on trading day t, let O(i,t) and C(i,t) be the opening and closing prices, and let m denote the market (SPY).
+
+    gap return:            g(i,t) = O(i,t) / C(i,t-1) - 1
+    open-to-close return:  r(i,t) = C(i,t) / O(i,t) - 1
+    market-relative:       g~(i,t) = g(i,t) - g(m,t),    r~(i,t) = r(i,t) - r(m,t)
+
+The aim is to rank stocks on day t by expected r~(i,t), using only information available before the open.
+
+2. Input
+x(i,t) is a text prompt consisting of
+  (a) the ticker of i;
+  (b) for days t-5 ... t-1: the stock's close-to-close return, the market's return, and volume relative to its 20-day mean; plus 20-day cumulative returns of stock and market;
+  (c) up to 12 headlines tagged to i with timestamp tau such that  close(t-1) < tau < open(t) - 5 min.
+
+3. Model
+Let h_1 ... h_K in R^1024 be the final-layer token states of Qwen3-0.6B-Base with LoRA adapters (rank 16; base weights frozen).
+
+    z   = (1/K) * sum_k h_k                     (mean pooling)
+    z'  = (z - mu) / s                          (per-dimension standardisation; mu, s fixed from 512 training prompts)
+    y^  = W2 * GELU(W1 * z' + b1) + b2          (W1: 1024 -> 256,  W2: 256 -> 2, initialised at zero)
+
+y^ = (y^_gap, y^_oc). Trainable parameters: LoRA adapters, W1, b1, W2, b2.
+
+4. Targets and loss
+    y_gap(i,t) = clip( g~(i,t) / sigma_g , -3, 3 )
+    y_oc(i,t)  = clip( r~(i,t) / sigma_r , -3, 3 )
+
+sigma_g, sigma_r are standard deviations over the training set. The loss is the Huber (smooth L1) loss averaged over both outputs:
+
+    L = (1/2N) * sum_(i,t) [ H(y^_gap - y_gap) + H(y^_oc - y_oc) ]
+
+The gap output is an auxiliary task: g~(i,t) is realised before any trade is possible, but it supervises the reading of news.
+
+Training: AdamW (weight decay 0.01), learning rate 1e-4 for the adapters and 1e-3 for the output layers, 5% warm-up then cosine decay, batch 16, one pass (3,000 steps), bfloat16, on one 6 GB laptop GPU.
+
+5. Evaluation
+Let S_t be the stocks with at least one pre-open headline on day t (days with |S_t| >= 15). Rank S_t by y^_oc; let T_t and B_t be the top and bottom quintiles.
+
+    LS_t  = mean_{i in T_t} r~(i,t) - mean_{i in B_t} r~(i,t)
+    AUC_t = P( y^_oc(i) > y^_oc(j) | r~(i,t) > 0, r~(j,t) <= 0 ),   i, j in S_t
+
+Reported: the means of LS_t and AUC_t over test days D, with standard error sd / sqrt(|D|). Returns r~ are winsorised at +/-30%. No transaction costs.
+
+6. Data
+Headlines: Benzinga archive with intraday timestamps, 2010-01 to 2020-06. Prices: Yahoo Finance, daily, adjusted. Universe: 1,650 US-listed stocks with at least 30 headlines and available prices (previous close >= $1).
+Chronological split: train 2010-2014 (48,000 of 100,001 stock-days), validation 2015 (20,516), test 2016-01 to 2020-06 (109,577 stock-days, 1,119 days).
+
+7. Results (test set, before costs; 1 bp = 0.01%)
+    Fine-tuned Qwen3-0.6B:        AUC 0.521 +/- 0.002,   LS = 66.4 +/- 5.2 bp/day   (long leg +18, short leg +48)
+    TF-IDF + ridge baseline:      AUC 0.511 +/- 0.002,   LS = 34.5 +/- 4.2 bp/day
+    Large caps (418 stocks):      LS = 25.8 +/- 4.6 bp/day
+    Least-liquid half:            LS = 143 +/- 14 bp/day
+    Prompt without headlines:     LS = -9 +/- 10 bp/day   (300 test days)
+
+Input comparison (separate models, 16,000 training examples each, the same 300 test days):
+    trained on ticker + headlines:          AUC 0.513 +/- 0.004,   LS = 63.5 +/- 9.0 bp/day
+    trained on ticker + prices:             AUC 0.515 +/- 0.004,   LS = 48.6 +/- 8.9 bp/day
+    rank correlation between the two:       0.05
+
+For comparison, Lopez-Lira & Tang (2023, arXiv 2304.07619) report 34 bp/day with zero-shot GPT-4 on 2021-2024 data (73 for small stocks, 0 for large), and Ke, Kelly & Xiu (2019) 33 bp/day equal-weighted and 10 bp/day value-weighted.
+
+8. Limitations
+Survivorship bias (delisted firms lack prices); free price data with unreliable opens for small caps; a single headline source ending in 2020; one training run per configuration; returns concentrated in the short leg of illiquid stocks; no costs or capacity constraints. An out-of-sample check on 48 large caps (Nov 2025 - Nov 2026) gave LS = 6.1 +/- 8.0 bp/day, i.e. no detectable effect.
+
+Study project; not intended for trading.

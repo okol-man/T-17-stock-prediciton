@@ -1,0 +1,14 @@
+# data, downloads, checkpoints and adapters are not in the repository (see README: "What is not included")
+dataset/
+**/data/
+**/results/pred_parts*/
+**/results/ablate_full/
+*.npy
+*.pt
+*.safetensors
+*.log
+run_full.py
+run_noprices.py
+run_nonews.py
+__pycache__/
+.ipynb_checkpoints/

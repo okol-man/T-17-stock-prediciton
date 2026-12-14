@@ -1,0 +1,7 @@
+architecture,target,period,inputs,trees,AUC,accuracy,log-loss,examples,majority accuracy
+arch3_qwen_base_compact_0.6B_v2,closes above previous close (news until the open),val,"fine-tuned base Qwen, compact, mlp readout",,0.4978981346946091,0.5033333333333333,0.6932274146333388,3000,0.513
+arch3_qwen_base_compact_0.6B_v2,closes above previous close (news until the open),test,"fine-tuned base Qwen, compact, mlp readout",,0.5146429609820766,0.521,0.6927977564283532,12000,0.5249166666666667
+arch3_qwen_base_compact_0.6B_v2,closes above previous close (news until the open),recent,"fine-tuned base Qwen, compact, mlp readout",,0.4858018457066214,0.49,0.6935696317400317,1500,0.522
+arch3_qwen_base_compact_0.6B_v2,"closes above its own open (same prediction, tradeable variant)",val,"fine-tuned base Qwen, compact, mlp readout",,0.49044656738000386,0.5016666666666667,0.6933407097853104,3000,0.5206666666666667
+arch3_qwen_base_compact_0.6B_v2,"closes above its own open (same prediction, tradeable variant)",test,"fine-tuned base Qwen, compact, mlp readout",,0.5107458035851036,0.5159166666666667,0.6929073903415641,12000,0.5161666666666667
+arch3_qwen_base_compact_0.6B_v2,"closes above its own open (same prediction, tradeable variant)",recent,"fine-tuned base Qwen, compact, mlp readout",,0.4783026533598616,0.4806666666666667,0.6935530365586994,1500,0.506

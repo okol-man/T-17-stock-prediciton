@@ -1,0 +1,28 @@
+{
+ "architecture": "arch7_input_ablation/full",
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "train_end": "2014-12-31",
+ "val_end": "2015-12-31",
+ "test_end": "2020-12-31",
+ "seed": 42,
+ "sources": [
+  "benzinga_6000stocks"
+ ],
+ "preopen_margin_min": 5,
+ "n_train": 16000,
+ "day_headlines": 12,
+ "history_days": 5,
+ "task": "headlines stamped after the previous close and before the open + prices to the previous close -> (1) gap vs SPY, (2) open-to-close vs SPY",
+ "readout": "mlp",
+ "pool": "mean",
+ "head_input": "standardised",
+ "head_hidden": 256,
+ "head_lr": 0.001,
+ "max_len": 512,
+ "batch": 16,
+ "lr": 0.0001,
+ "lora_r": 16,
+ "epochs": 1,
+ "target_mode": "size",
+ "drop_recap": false
+}

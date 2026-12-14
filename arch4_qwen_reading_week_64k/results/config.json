@@ -1,0 +1,22 @@
+{
+ "architecture": "arch4_qwen_reading_week_64k",
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "train_end": "2020-12-31",
+ "val_end": "2022-12-31",
+ "test_end": "2023-12-31",
+ "seed": 42,
+ "n_train": 64000,
+ "week_headlines": 12,
+ "compact_chars": 110,
+ "task": "reading, not forecasting: one company's headlines from a week -> did it beat SPY over that same week",
+ "readout": "mlp",
+ "head_hidden": 256,
+ "head_lr": 0.001,
+ "max_len": 512,
+ "batch": 16,
+ "lr": 0.0001,
+ "lora_r": 16,
+ "pool": "mean",
+ "epochs": 1,
+ "head_input": "standardised"
+}
